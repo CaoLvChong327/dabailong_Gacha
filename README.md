@@ -1,16 +1,23 @@
-# 大白龙抽卡模拟器 - 修复版安卓构建项目
+# 大白龙抽卡模拟器（中文字体修复版）
 
-本项目包含 Kivy 手机界面和 GitHub Actions 自动构建配置。
-
-## 本次修复
-- 固定 Buildozer 为 1.5.0，避免安装到未固定的开发版构建工具。
-- 在 buildozer.spec 中固定 Android API 35 和 Build Tools 35.0.0，避免自动选择 `38.0.0rc2` 预览版本。
-- GitHub Actions 会保留完整 build.log；失败时可从 Actions 的 Artifacts 下载 `Build-Error-Log`。
+本项目包含 Kivy 手机界面，并将简体中文字体随 APK 一起打包，修复 Android 上中文显示为方框的问题。
 
 ## 文件
-- `main.py`：抽卡应用程序
-- `buildozer.spec`：安卓打包配置
-- `.github/workflows/android.yml`：GitHub 云端编译流程
 
-## 使用
-将以上文件按相同路径放进 GitHub 仓库并提交。然后打开 Actions，运行 `Build Android APK`。成功后在运行记录页面的 Artifacts 下载 `DabaiLong-Gacha-APK`。
+- `main.py`：抽卡应用程序
+- `buildozer.spec`：安卓打包配置，已将 `.otf` 字体加入打包范围
+- `NotoSansSC-Regular.otf`：简体中文字体（Noto Sans SC，SIL Open Font License 1.1）
+
+## 构建
+
+将这三个文件放在 GitHub 仓库同一目录，提交后运行原来的 GitHub Actions 工作流即可。
+
+如果你原来的仓库还有 `.github/workflows/android.yml`，请保留它，不需要用本项目覆盖或删除工作流。
+
+## 本次修复
+
+- 所有 Kivy 文字控件明确使用随项目打包的简体中文字体。
+- `buildozer.spec` 增加 `otf` 文件打包支持。
+- 保留原来的紫色界面、抽卡权重和十连保底逻辑。
+- 统计区域加高，避免统计行显示拥挤。
+- 隐藏彩蛋文字去掉可能无法显示的彩色 Emoji。
