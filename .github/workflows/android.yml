@@ -37,12 +37,14 @@ jobs:
             git zip unzip autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev libncursesw5-dev \
             cmake libffi-dev libssl-dev
+      
       - name: Prepare Android SDK
         run: |
+          set -e
+
           SDK="$ANDROID_HOME"
 
           echo "Searching for sdkmanager..."
-
           SDKMANAGER=$(find "$SDK/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1)
 
           if [ -z "$SDKMANAGER" ]; then
@@ -53,22 +55,25 @@ jobs:
 
           echo "Found: $SDKMANAGER"
 
-          mkdir -p "$SDK/tools/bin"
-          ln -sf "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
+          echo "Accepting Android SDK licenses..."
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
 
-          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses
-
-          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" \
+          echo "Installing required Android SDK packages..."
+          "$SDKMANAGER" --sdk_root="$SDK" \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0" \
             "ndk;28.2.13676358"
 
-          test -x "$SDK/tools/bin/sdkmanager"
+          echo "Connecting Buildozer SDK directory..."
+          mkdir -p "$HOME/.buildozer/android/platform"
+          ln -sfn "$SDK" "$HOME/.buildozer/android/platform/android-sdk"
+
           test -x "$SDK/build-tools/35.0.0/aidl"
           test -d "$SDK/ndk/28.2.13676358"
 
-      
+          echo "Android SDK preparation completed."
+
       
       - name: Install Buildozer
         run: |
