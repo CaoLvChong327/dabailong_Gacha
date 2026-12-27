@@ -54,6 +54,8 @@ jobs:
           fi
 
           echo "Found: $SDKMANAGER"
+          mkdir -p "$SDK/tools/bin"
+          ln -sf "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
 
           echo "Accepting Android SDK licenses..."
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
