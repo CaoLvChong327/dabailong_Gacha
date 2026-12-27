@@ -38,15 +38,25 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev \
             cmake libffi-dev libssl-dev
 
+      - name: Setup Android SDK Tools
+        uses: android-actions/setup-android@v3
+        
       - name: Prepare Android SDK
         run: |
           SDK="$ANDROID_HOME"
+          SDKMANAGER="$(command -v sdkmanager)"
+
+          echo "ANDROID_HOME=$SDK"
+          echo "sdkmanager=$SDKMANAGER"
+
           mkdir -p "$SDK/tools/bin"
-          ln -sf "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"
+          ln -sf "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
 
-          yes | sdkmanager --sdk_root="$SDK" --licenses
+          rm -rf "$SDK/build-tools"
 
-          sdkmanager --sdk_root="$SDK" \
+          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
+
+          "$SDKMANAGER" --sdk_root="$SDK" \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0" \
@@ -54,7 +64,7 @@ jobs:
 
           test -x "$SDK/build-tools/35.0.0/aidl"
           test -d "$SDK/ndk/28.2.13676358"
-
+          
       - name: Install Buildozer
         run: |
           python -m pip install --upgrade pip setuptools wheel
