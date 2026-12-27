@@ -12,7 +12,7 @@ fullscreen = 0
 
 # 固定 Android SDK / Build Tools 到稳定版本，避免自动挑选预览版
 android.api = 35
-android.minapi = 23
+android.minapi = 24
 android.build_tools_version = 35.0.0
 
 [buildozer]
