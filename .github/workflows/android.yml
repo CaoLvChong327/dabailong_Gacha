@@ -38,31 +38,24 @@ jobs:
             zlib1g-dev libncurses5-dev libncursesw5-dev \
             cmake libffi-dev libssl-dev
 
-      - name: Prepare Android SDK
+      - name: Diagnose Android SDK
         run: |
           SDK="$ANDROID_HOME"
-          SDKMANAGER="$SDK/cmdline-tools/16.0/bin/sdkmanager"
 
-          echo "ANDROID_HOME=$SDK"
-          echo "sdkmanager=$SDKMANAGER"
+          echo "SDK directory:"
+          ls -ld "$SDK"
 
-          test -x "$SDKMANAGER"
+          echo "Command-line tools:"
+          ls -la "$SDK/cmdline-tools" || true
 
-          mkdir -p "$SDK/tools/bin"
-          ln -sf "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
+          echo "SDK Manager:"
+          find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null || true
 
-          rm -rf "$SDK/build-tools"
+          echo "Check expected path:"
+          ls -l "$SDK/cmdline-tools/16.0/bin/sdkmanager" || true
 
-          yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses
-
-          "$SDKMANAGER" --sdk_root="$SDK" \
-            "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0" \
-            "ndk;28.2.13676358"
-
-          test -x "$SDK/build-tools/35.0.0/aidl"
-          test -d "$SDK/ndk/28.2.13676358"   
+          echo "Check latest path:"
+          ls -l "$SDK/cmdline-tools/latest/bin/sdkmanager" || true   
       
       
       - name: Install Buildozer
