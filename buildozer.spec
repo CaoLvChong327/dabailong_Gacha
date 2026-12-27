@@ -12,7 +12,7 @@ fullscreen = 0
 
 # 固定 Android SDK / Build Tools / NDK
 android.api = 35
-android.minapi = 23
+android.minapi = 24
 android.build_tools_version = 35.0.0
 android.ndk = 28c
 android.sdk_path = /usr/local/lib/android/sdk
