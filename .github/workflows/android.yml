@@ -37,25 +37,37 @@ jobs:
             git zip unzip autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev libncursesw5-dev \
             cmake libffi-dev libssl-dev
-
-      - name: Diagnose Android SDK
+      - name: Prepare Android SDK
         run: |
           SDK="$ANDROID_HOME"
 
-          echo "SDK directory:"
-          ls -ld "$SDK"
+          echo "Searching for sdkmanager..."
 
-          echo "Command-line tools:"
-          ls -la "$SDK/cmdline-tools" || true
+          SDKMANAGER=$(find "$SDK/cmdline-tools" -type f -name sdkmanager 2>/dev/null | head -n 1)
 
-          echo "SDK Manager:"
-          find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null || true
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager not found"
+            find "$SDK" -maxdepth 4 -type d | head -n 100
+            exit 1
+          fi
 
-          echo "Check expected path:"
-          ls -l "$SDK/cmdline-tools/16.0/bin/sdkmanager" || true
+          echo "Found: $SDKMANAGER"
 
-          echo "Check latest path:"
-          ls -l "$SDK/cmdline-tools/latest/bin/sdkmanager" || true   
+          mkdir -p "$SDK/tools/bin"
+          ln -sf "$SDKMANAGER" "$SDK/tools/bin/sdkmanager"
+
+          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses
+
+          "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;28.2.13676358"
+
+          test -x "$SDK/tools/bin/sdkmanager"
+          test -x "$SDK/build-tools/35.0.0/aidl"
+          test -d "$SDK/ndk/28.2.13676358"
+
       
       
       - name: Install Buildozer
