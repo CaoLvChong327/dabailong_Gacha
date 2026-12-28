@@ -85,19 +85,29 @@ class GachaApp(App):
         draw_button.bind(on_release=self.draw_cards)
         root.add_widget(draw_button)
 
+
         self.summary = Label(
             text="准备好了吗？祝你抽到大白龙！",
             font_name=FONT_NAME,
             font_size="14sp",
             size_hint_y=None,
-            height=dp(112),
             color=(0.9, 0.9, 0.95, 1),
             halign="left",
             valign="middle",
         )
-        self.summary.bind(
-            size=lambda inst, val: setattr(inst, "text_size", val)
+
+                self.summary.bind(
+            size=lambda inst, val: setattr(
+                inst, "text_size", (val[0], None)
+            )
         )
+
+        self.summary.bind(
+            texture_size=lambda inst, val: setattr(
+                inst, "height", val[1] + dp(12)
+            )
+        )
+
         root.add_widget(self.summary)
 
         scroll = ScrollView()
