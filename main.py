@@ -96,7 +96,7 @@ class GachaApp(App):
             valign="middle",
         )
 
-                self.summary.bind(
+        self.summary.bind(
             size=lambda inst, val: setattr(
                 inst, "text_size", (val[0], None)
             )
